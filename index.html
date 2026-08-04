@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>경피 글루타치온 패치 기술 검토 | Transdermal Glutathione Patch — A Technical Assessment</title>
+<meta name="description" content="글루타치온 경피 패치(1000 ppm)의 물리화학적 타당성, 정량 전달량 추정, 생화학적 운명, 임상 근거 지형에 대한 기술 검토">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#EDF0F2;
+  --paper-2:#E3E8EB;
+  --card:#F7F9FA;
+  --ink:#0F1519;
+  --ink-2:#3A464E;
+  --ink-3:#6B7A83;
+  --rule:#BCC6CC;
+  --rule-soft:#D3DBDF;
+  --assay:#1B5E7E;      /* 기기·데이터 */
+  --ellman:#C79A03;     /* DTNB 티올 정량 발색(412 nm) — 강조 */
+  --ellman-soft:#F2E3A8;
+  --melanin:#4A3220;    /* 색소 축 */
+  --flag:#9B2C3F;       /* 주장/미검증 */
+  --sans:"IBM Plex Sans KR","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;
+  --mono:"IBM Plex Mono","SFMono-Regular",Consolas,monospace;
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{animation:none !important;transition:none !important}
+}
+
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:10pt;
+  font-weight:400;
+  line-height:1.75;
+  -webkit-font-smoothing:antialiased;
+  letter-spacing:-0.003em;
+}
+
+.wrap{max-width:960px;margin:0 auto;padding:0 28px}
+
+/* ---------- 상단 계기판 ---------- */
+.masthead{
+  border-bottom:1.5px solid var(--ink);
+  padding-top:34px;
+}
+.meta-strip{
+  font-family:var(--mono);
+  font-size:8.5pt;
+  letter-spacing:0.06em;
+  text-transform:uppercase;
+  color:var(--ink-3);
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px 22px;
+  padding-bottom:18px;
+  border-bottom:1px solid var(--rule-soft);
+}
+.meta-strip b{color:var(--assay);font-weight:600}
+
+h1{
+  font-size:31pt;
+  line-height:1.14;
+  font-weight:600;
+  letter-spacing:-0.035em;
+  margin:26px 0 0;
+  max-width:20ch;
+}
+h1 .qualifier{display:block;font-weight:300;color:var(--ink-2);font-size:0.52em;letter-spacing:-0.01em;margin-top:14px;line-height:1.45;max-width:44ch}
+.subject-line{
+  font-family:var(--mono);
+  font-size:8.5pt;
+  color:var(--ink-3);
+  margin:22px 0 30px;
+  letter-spacing:0.02em;
+}
+
+/* ---------- 서머리 ---------- */
+.verdict{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:1px;
+  background:var(--rule);
+  border:1px solid var(--rule);
+  margin:0 0 40px;
+}
+.verdict > div{background:var(--card);padding:18px 16px}
+.verdict dt{
+  font-family:var(--mono);font-size:7.5pt;letter-spacing:0.1em;
+  text-transform:uppercase;color:var(--ink-3);margin-bottom:9px;
+}
+.verdict dd{margin:0;font-size:9.5pt;line-height:1.6;color:var(--ink-2)}
+.verdict .k{
+  font-family:var(--mono);font-size:16pt;font-weight:600;
+  color:var(--assay);display:block;margin-bottom:6px;letter-spacing:-0.02em;
+}
+.verdict .k.warn{color:var(--flag)}
+
+/* ---------- 시그니처: 로그 사다리 ---------- */
+.ladder-block{
+  border-top:1.5px solid var(--ink);
+  border-bottom:1.5px solid var(--ink);
+  padding:34px 0 38px;
+  margin-bottom:46px;
+}
+.ladder-head{margin-bottom:26px}
+.ladder-head .eyebrow{
+  font-family:var(--mono);font-size:8pt;letter-spacing:0.13em;
+  text-transform:uppercase;color:var(--ellman);font-weight:600;
+}
+.ladder-head h2{font-size:16pt;font-weight:600;letter-spacing:-0.02em;margin:8px 0 8px}
+.ladder-head p{margin:0;color:var(--ink-2);max-width:62ch}
+
+.ladder{position:relative;height:430px;margin:0 0 14px;padding-left:76px}
+.ladder-axis{
+  position:absolute;left:76px;top:0;bottom:0;width:2px;background:var(--ink);
+}
+.decade{
+  position:absolute;left:0;right:0;height:0;
+  border-top:1px dashed var(--rule);
+}
+.decade span{
+  position:absolute;left:0;top:-9px;width:66px;text-align:right;
+  font-family:var(--mono);font-size:7.5pt;color:var(--ink-3);
+}
+.mark{
+  position:absolute;left:76px;height:0;
+  display:flex;align-items:center;
+  animation:grow .9s cubic-bezier(.2,.7,.3,1) backwards;
+}
+@keyframes grow{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+.mark .stem{height:2px;background:var(--assay);width:var(--w,180px);transform-origin:left}
+.mark .dot{
+  width:9px;height:9px;border-radius:50%;background:var(--assay);
+  margin-left:-1px;flex:none;
+}
+.mark .lbl{
+  margin-left:11px;white-space:nowrap;font-size:9pt;line-height:1.35;
+}
+.mark .lbl b{font-family:var(--mono);font-weight:600;font-size:9.5pt}
+.mark .lbl i{display:block;font-style:normal;font-size:8pt;color:var(--ink-3);font-family:var(--mono)}
+
+.mark.est .stem,.mark.est .dot{background:var(--ellman)}
+.mark.est .lbl b{color:var(--ellman)}
+.mark.ref .stem,.mark.ref .dot{background:var(--melanin)}
+.mark.ref .lbl b{color:var(--melanin)}
+
+.gap-brace{
+  position:absolute;left:calc(76px + 250px);
+  border-left:2px solid var(--flag);
+  padding-left:12px;
+  display:flex;align-items:center;
+}
+.gap-brace span{
+  font-family:var(--mono);font-size:9pt;font-weight:600;color:var(--flag);
+  line-height:1.4;
+}
+.gap-brace span em{display:block;font-style:normal;font-weight:400;font-size:7.5pt;color:var(--ink-3)}
+
+.ladder-note{
+  font-size:8.5pt;color:var(--ink-3);line-height:1.65;
+  border-top:1px solid var(--rule-soft);padding-top:12px;max-width:78ch;
+}
+
+/* ---------- 섹션 ---------- */
+section{padding:38px 0;border-top:1px solid var(--rule)}
+section:first-of-type{border-top:none}
+.sec-label{
+  font-family:var(--mono);font-size:8pt;letter-spacing:0.13em;
+  text-transform:uppercase;color:var(--assay);font-weight:600;margin-bottom:10px;
+}
+h2{font-size:17pt;font-weight:600;letter-spacing:-0.025em;line-height:1.3;margin:0 0 6px}
+h2 .en{display:block;font-family:var(--mono);font-size:8.5pt;font-weight:400;
+  color:var(--ink-3);letter-spacing:0.02em;text-transform:none;margin-top:7px}
+h3{font-size:11pt;font-weight:600;margin:30px 0 10px;letter-spacing:-0.015em}
+h3::before{content:"▸ ";color:var(--ellman)}
+h4{font-size:9.5pt;font-weight:600;margin:20px 0 7px;color:var(--ink-2)}
+p{margin:0 0 13px;max-width:76ch}
+ul,ol{margin:0 0 15px;padding-left:19px;max-width:76ch}
+li{margin-bottom:7px}
+li::marker{color:var(--ink-3)}
+strong{font-weight:600}
+code,.m{font-family:var(--mono);font-size:0.94em;background:var(--paper-2);
+  padding:1px 5px;border-radius:2px;letter-spacing:-0.01em}
+
+/* ---------- 표 ---------- */
+.tw{overflow-x:auto;margin:16px 0 20px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;min-width:520px;font-size:9pt}
+caption{
+  text-align:left;font-family:var(--mono);font-size:8pt;color:var(--ink-3);
+  letter-spacing:0.05em;padding-bottom:8px;text-transform:uppercase;
+}
+th,td{border-bottom:1px solid var(--rule-soft);padding:8px 11px;text-align:left;vertical-align:top}
+thead th{
+  border-bottom:1.5px solid var(--ink);font-weight:600;font-size:8.5pt;
+  letter-spacing:0.02em;background:none;
+}
+tbody tr:hover{background:var(--card)}
+td.num,th.num{font-family:var(--mono);text-align:right;white-space:nowrap;font-size:8.5pt}
+.hi{background:var(--ellman-soft) !important}
+
+/* ---------- 수식 ---------- */
+.eq{
+  font-family:var(--mono);font-size:10pt;
+  background:var(--card);border-left:3px solid var(--assay);
+  padding:15px 18px;margin:16px 0 8px;overflow-x:auto;line-height:1.9;
+}
+.eq .where{display:block;font-size:8pt;color:var(--ink-3);margin-top:9px;line-height:1.7}
+
+/* ---------- 콜아웃 ---------- */
+.callout{
+  border:1px solid var(--rule);background:var(--card);
+  padding:16px 18px;margin:20px 0;
+}
+.callout .tag{
+  font-family:var(--mono);font-size:7.5pt;letter-spacing:0.12em;text-transform:uppercase;
+  color:var(--flag);font-weight:600;display:block;margin-bottom:8px;
+}
+.callout.ok .tag{color:var(--assay)}
+.callout p:last-child{margin-bottom:0}
+
+/* ---------- 주장/근거 대조 ---------- */
+.claims{display:grid;gap:1px;background:var(--rule);border:1px solid var(--rule);margin:20px 0}
+.claim-row{display:grid;grid-template-columns:1fr 1.4fr;gap:1px;background:var(--rule)}
+.claim-row > div{background:var(--card);padding:13px 15px}
+.claim-row .c-txt{font-size:9pt}
+.claim-row .c-txt .q{color:var(--ink-2);font-style:italic}
+.claim-row .c-eval{font-size:9pt;color:var(--ink-2)}
+.badge{
+  font-family:var(--mono);font-size:7pt;letter-spacing:0.09em;text-transform:uppercase;
+  padding:2px 7px;border:1px solid currentColor;display:inline-block;margin-bottom:7px;font-weight:600;
+}
+.badge.b-no{color:var(--flag)}
+.badge.b-partial{color:var(--ellman)}
+.badge.b-yes{color:var(--assay)}
+
+/* ---------- 체크리스트 ---------- */
+.checklist{list-style:none;padding:0;counter-reset:ck;max-width:76ch}
+.checklist li{
+  counter-increment:ck;position:relative;padding-left:38px;margin-bottom:15px;
+  border-bottom:1px solid var(--rule-soft);padding-bottom:14px;
+}
+.checklist li::before{
+  content:"Q" counter(ck);position:absolute;left:0;top:1px;
+  font-family:var(--mono);font-size:8.5pt;font-weight:600;color:var(--ellman);
+}
+.checklist b{display:block;margin-bottom:3px}
+.checklist span{color:var(--ink-3);font-size:8.5pt;display:block;margin-top:4px}
+
+/* ---------- 참고문헌 ---------- */
+.refs{font-size:8.5pt;line-height:1.7;color:var(--ink-2);counter-reset:rf;list-style:none;padding:0}
+.refs li{counter-increment:rf;padding-left:30px;position:relative;margin-bottom:9px}
+.refs li::before{
+  content:"[" counter(rf) "]";position:absolute;left:0;
+  font-family:var(--mono);color:var(--ink-3);font-size:8pt;
+}
+sup.r{font-family:var(--mono);font-size:7.5pt;color:var(--assay);font-weight:600;
+  vertical-align:super;line-height:0;padding:0 1px}
+
+footer{
+  border-top:1.5px solid var(--ink);margin-top:20px;padding:22px 0 60px;
+  font-family:var(--mono);font-size:8pt;color:var(--ink-3);line-height:1.8;
+}
+footer .disc{max-width:76ch;margin-bottom:14px;font-family:var(--sans);font-size:8.5pt;line-height:1.7}
+
+@media (max-width:760px){
+  body{font-size:10pt}
+  .wrap{padding:0 18px}
+  h1{font-size:22pt}
+  .verdict{grid-template-columns:1fr}
+  .claim-row{grid-template-columns:1fr}
+  .ladder{padding-left:56px;height:470px}
+  .ladder-axis{left:56px}
+  .mark{left:56px}
+  .decade span{width:48px;font-size:7pt}
+  .mark .stem{width:40px !important}
+  .mark .lbl{font-size:8pt;white-space:normal;max-width:180px}
+  .gap-brace{display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+<header class="masthead">
+  <div class="meta-strip">
+    <span>기술 검토 문서 / Technical Assessment</span>
+    <span>작성 <b>2026-08-04</b></span>
+    <span>대상 <b>경피 GSH 패치 · 1000 ppm</b></span>
+    <span>분류 <b>일반 화장품</b></span>
+  </div>
+
+  <h1>붙이는 글루타치온은<br>피부를 넘을 수 있는가
+    <span class="qualifier">경피 전달 이론, 정량 플럭스 추정, 그리고 세포 내 운명까지 — 1000&nbsp;ppm 패치 제형에 대한 단계별 타당성 검토</span>
+  </h1>
+
+  <p class="subject-line">GSH · C<sub>10</sub>H<sub>17</sub>N<sub>3</sub>O<sub>6</sub>S · MW 307.32 · CAS 70-18-8 · 검토 범위: 물리화학 → 전달 → 대사 → 작용점 → 임상 근거</p>
+</header>
+
+<dl class="verdict">
+  <div>
+    <dt>제형 함량</dt>
+    <dd><span class="k">0.1 %</span>1000&nbsp;ppm. 국내 미백 기능성 고시 원료의 최저 배합 기준대와 비교하면 하위 구간에 위치하며, 글루타치온 자체는 고시 목록에 없음</dd>
+  </div>
+  <div>
+    <dt>이론 전달량 (12h · 10cm²)</dt>
+    <dd><span class="k">2–22 ng</span>Potts–Guy 추정 기준. 흡수촉진 보정 10<sup>3</sup>배를 가정해도 μg 단위</dd>
+  </div>
+  <div>
+    <dt>경구 RCT 유효 용량과의 격차</dt>
+    <dd><span class="k warn">10<sup>4</sup>–10<sup>8</sup>×</span>가장 관대한 가정에서도 4자릿수 이상. 이 격차가 본 검토의 핵심 쟁점</dd>
+  </div>
+</dl>
+
+<!-- ============ 시그니처 ============ -->
+<div class="ladder-block">
+  <div class="ladder-head">
+    <div class="eyebrow">Signature — 전달량 로그 사다리</div>
+    <h2>같은 성분, 다른 자릿수</h2>
+    <p>세로축은 글루타치온의 <strong>절대 질량(g)을 상용로그</strong>로 놓은 것입니다. 9개 십진 구간에 걸쳐 있으며, 한 칸이 10배입니다. 논쟁의 대상은 "효과가 있느냐 없느냐"라기보다, 임상시험에서 효과가 관찰된 용량대와 패치가 물리적으로 전달할 수 있는 용량대가 <strong>같은 축 위에서 얼마나 떨어져 있는가</strong>입니다.</p>
+  </div>
+
+  <div class="ladder" id="ladder">
+    <div class="ladder-axis"></div>
+
+    <div class="decade" style="bottom:0%"><span>10⁻⁹ g · 1 ng</span></div>
+    <div class="decade" style="bottom:11.1%"><span>10⁻⁸ g</span></div>
+    <div class="decade" style="bottom:22.2%"><span>10⁻⁷ g</span></div>
+    <div class="decade" style="bottom:33.3%"><span>10⁻⁶ g · 1 µg</span></div>
+    <div class="decade" style="bottom:44.4%"><span>10⁻⁵ g</span></div>
+    <div class="decade" style="bottom:55.6%"><span>10⁻⁴ g</span></div>
+    <div class="decade" style="bottom:66.7%"><span>10⁻³ g · 1 mg</span></div>
+    <div class="decade" style="bottom:77.8%"><span>10⁻² g</span></div>
+    <div class="decade" style="bottom:88.9%"><span>10⁻¹ g</span></div>
+    <div class="decade" style="bottom:100%"><span>10⁰ g · 1 g</span></div>
+
+    <div class="mark est" style="bottom:3.3%;--w:150px;animation-delay:.05s">
+      <div class="stem"></div><div class="dot"></div>
+      <div class="lbl"><b>≈ 2 ng</b> 패치 전달량 (보수적)<i>logP −4.5, 촉진제 미고려</i></div>
+    </div>
+
+    <div class="mark est" style="bottom:14.9%;--w:150px;animation-delay:.15s">
+      <div class="stem"></div><div class="dot"></div>
+      <div class="lbl"><b>≈ 22 ng</b> 패치 전달량 (낙관적)<i>logP −3.05 채택</i></div>
+    </div>
+
+    <div class="mark est" style="bottom:48.2%;--w:150px;animation-delay:.25s">
+      <div class="stem"></div><div class="dot"></div>
+      <div class="lbl"><b>≈ 22 µg</b> 흡수촉진 10<sup>3</sup>배 보정 시<i>폐색+촉진제 최대 가정</i></div>
+    </div>
+
+    <div class="mark" style="bottom:66.7%;--w:150px;animation-delay:.35s">
+      <div class="stem"></div><div class="dot"></div>
+      <div class="lbl"><b>≈ 1 mg</b> 패치 1매 총 적재량<i>0.1% × 1 mL 가정</i></div>
+    </div>
+
+    <div class="mark ref" style="bottom:81.1%;--w:150px;animation-delay:.45s">
+      <div class="stem"></div><div class="dot"></div>
+      <div class="lbl"><b>≈ 20 mg</b> 국소 2% 크림 1회 도포량<i>RCT 사용 농도대</i></div>
+    </div>
+
+    <div class="mark ref" style="bottom:96.7%;--w:150px;animation-delay:.55s">
+      <div class="stem"></div><div class="dot"></div>
+      <div class="lbl"><b>500 mg</b> 경구 RCT 1일 용량<i>멜라닌 지수 감소 관찰 용량</i></div>
+    </div>
+
+    <div class="gap-brace" style="bottom:48.2%;height:48.5%">
+      <span>≈ 10<sup>4.4</sup>배<em>낙관적 전달량 ↔ 경구 유효 용량</em></span>
+    </div>
+  </div>
+
+  <p class="ladder-note"><strong>읽는 법.</strong> 노란 표식은 본 문서에서 계산한 추정치, 갈색 표식은 발표된 임상시험의 실제 사용 용량입니다. 추정에는 넓은 불확실성이 있고 아래 §2에서 그 근거와 한계를 모두 명시합니다. 다만 불확실성의 폭(약 1–3 로그)보다 격차의 폭(4–8 로그)이 더 크다는 점이 이 그림의 요지입니다.</p>
+</div>
+
+<!-- ============ 1 ============ -->
+<section id="s1">
+  <div class="sec-label">§ 1 — 물리화학</div>
+  <h2>왜 글루타치온인가, 그리고 왜 어려운가
+    <span class="en">Physicochemical basis of stratum corneum permeation</span>
+  </h2>
+
+  <h3>1.1 흔한 오해: "분자량이 커서 못 들어간다"</h3>
+  <p>대중 설명에서 자주 보이는 근거는 "글루타치온은 분자가 커서 피부를 통과하지 못한다"입니다. 이 설명은 <strong>사실과 다릅니다</strong>. 경피 흡수의 대표적 경험칙인 Bos &amp; Meinardi의 <span class="m">500 Dalton rule</span>은 분자량 500 Da 이하일 때 각질층 통과가 가능하다고 보는데<sup class="r">1</sup>, 글루타치온의 분자량은 <strong>307.32 Da</strong>로 이 기준을 여유 있게 만족합니다.</p>
+  <p>실제 제약 요인은 크기가 아니라 <strong>극성과 하전 상태</strong>입니다.</p>
+
+  <div class="tw">
+  <table>
+    <caption>표 1 — 글루타치온의 경피 관련 물성</caption>
+    <thead><tr><th>파라미터</th><th class="num">값</th><th>경피 전달에 대한 함의</th></tr></thead>
+    <tbody>
+      <tr><td>분자량 (MW)</td><td class="num">307.32 Da</td><td>500 Da 규칙 <strong>충족</strong> — 크기는 제약이 아님</td></tr>
+      <tr class="hi"><td>분배계수 (log P)</td><td class="num">−3.0 ~ −4.5</td><td><strong>핵심 제약.</strong> 각질층 지질상에 거의 분배되지 않음</td></tr>
+      <tr class="hi"><td>극성 표면적 (TPSA)</td><td class="num">≈ 159 Å²</td><td>경피 전달 유리 구간(&lt;60–90 Å²)을 크게 상회</td></tr>
+      <tr><td>수소결합 공여체 / 수용체</td><td class="num">5 / 8</td><td>지질 이중층 진입 시 탈수화 에너지 장벽 증가</td></tr>
+      <tr><td>pKa (γ-COOH / COOH / SH / NH₃⁺)</td><td class="num">2.1 / 3.6 / 8.8 / 9.7</td><td>피부 표면 pH 4.5–5.5에서 <strong>순전하 ≈ −1의 음이온</strong></td></tr>
+      <tr><td>수용해도</td><td class="num">&gt; 100 mg/mL</td><td>제형화는 쉬우나 지질막 통과에는 불리</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="callout ok">
+    <span class="tag">정리</span>
+    <p>글루타치온은 <strong>작지만 매우 친수성이고, 피부 pH에서 이온화되어 있는</strong> 분자입니다. 경피 전달에서 문제가 되는 것은 체(sieve)를 통과하는 크기가 아니라 <strong>기름막에 녹아들 수 있는가(partitioning)</strong>이며, 글루타치온은 이 지점에서 막힙니다.</p>
+  </div>
+
+  <h3>1.2 각질층이라는 장벽</h3>
+  <p>각질층(stratum corneum, SC)은 두께 10–20 µm의 얇은 층이지만, 벽돌–모르타르 모델로 기술되는 고도로 조직화된 구조입니다. 각질세포(brick) 사이를 세라마이드(약 50 mol%), 콜레스테롤(약 25%), 유리지방산(약 15%)으로 구성된 <strong>지질 라멜라(mortar)</strong>가 채우고 있으며, 이 라멜라는 13 nm 장주기 상(long periodicity phase)과 사방정계(orthorhombic) 밀집 배열을 이룹니다.</p>
+  <p>대부분의 물질은 이 <strong>세포간 지질 경로</strong>를 따라 굴곡 이동하는데, 실효 확산 경로 길이는 SC 물리적 두께의 <strong>15–25배</strong>에 달합니다. 극성/하전 분자는 이 지질 경로를 거의 이용하지 못하고 제한적인 수성 경로에 의존하며, 모낭·한선을 통한 부속기 경로(appendageal route)는 전체 피부 면적의 약 0.1% 수준입니다.</p>
+</section>
+
+<!-- ============ 2 ============ -->
+<section id="s2">
+  <div class="sec-label">§ 2 — 정량 추정</div>
+  <h2>플럭스를 숫자로 놓기
+    <span class="en">Steady-state flux estimation and sensitivity analysis</span>
+  </h2>
+
+  <h3>2.1 지배 방정식</h3>
+  <p>정상상태 경피 플럭스는 Fick의 제1법칙으로 기술됩니다.</p>
+  <div class="eq">
+    J<sub>ss</sub> = (D · K · ΔC) / h = K<sub>p</sub> · ΔC
+    <span class="where">J<sub>ss</sub> 정상상태 플럭스 (g·cm⁻²·h⁻¹) · D 각질층 내 확산계수 · K 각질층/제형 분배계수 · h 실효 확산 경로 길이 · ΔC 도너–리셉터 농도차 · K<sub>p</sub> 투과계수 (cm·h⁻¹)</span>
+  </div>
+  <p>K<sub>p</sub>는 Potts &amp; Guy가 93종 화합물의 인체 표피 in vitro 데이터로 도출한 회귀식으로 추정할 수 있습니다.</p>
+  <div class="eq">
+    log K<sub>p</sub> = −2.7 + 0.71 · log P − 0.0061 · MW
+    <span class="where">Potts &amp; Guy (1992), <em>Pharm Res</em> 9:663 — 중성 유기 용질 기반 회귀. K<sub>p</sub> 단위 cm·h⁻¹</span>
+  </div>
+
+  <h3>2.2 계산 결과</h3>
+  <div class="tw">
+  <table>
+    <caption>표 2 — Potts–Guy 추정 투과계수 비교 (경피 제제 실사용 약물 대조)</caption>
+    <thead><tr><th>화합물</th><th class="num">MW (Da)</th><th class="num">log P</th><th class="num">log K<sub>p</sub></th><th class="num">K<sub>p</sub> (cm/h)</th><th>비고</th></tr></thead>
+    <tbody>
+      <tr class="hi"><td><strong>글루타치온</strong></td><td class="num">307.3</td><td class="num">−4.50</td><td class="num">−7.77</td><td class="num">1.7 × 10⁻⁸</td><td>본 검토 대상</td></tr>
+      <tr class="hi"><td><strong>글루타치온</strong> (낙관)</td><td class="num">307.3</td><td class="num">−3.05</td><td class="num">−6.74</td><td class="num">1.8 × 10⁻⁷</td><td>낮은 log P 추정치 채택</td></tr>
+      <tr><td>아스코르브산</td><td class="num">176.1</td><td class="num">−1.85</td><td class="num">−5.09</td><td class="num">8.2 × 10⁻⁶</td><td>동일 제형 병용 성분</td></tr>
+      <tr><td>나이아신아마이드</td><td class="num">122.1</td><td class="num">−0.37</td><td class="num">−3.71</td><td class="num">2.0 × 10⁻⁴</td><td>동일 제형 병용 성분</td></tr>
+      <tr><td>카페인</td><td class="num">194.2</td><td class="num">−0.07</td><td class="num">−3.93</td><td class="num">1.2 × 10⁻⁴</td><td>친수성 참조 물질</td></tr>
+      <tr><td>스코폴라민</td><td class="num">303.4</td><td class="num">0.98</td><td class="num">−3.86</td><td class="num">1.4 × 10⁻⁴</td><td>상용 경피 패치</td></tr>
+      <tr><td>니코틴</td><td class="num">162.2</td><td class="num">1.17</td><td class="num">−2.86</td><td class="num">1.4 × 10⁻³</td><td>상용 경피 패치</td></tr>
+      <tr><td>펜타닐</td><td class="num">336.5</td><td class="num">4.05</td><td class="num">−1.88</td><td class="num">1.3 × 10⁻²</td><td>상용 경피 패치</td></tr>
+      <tr><td>에스트라디올</td><td class="num">272.4</td><td class="num">4.01</td><td class="num">−1.51</td><td class="num">3.1 × 10⁻²</td><td>상용 경피 패치</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p>글루타치온의 추정 K<sub>p</sub>는 상용 경피 패치 약물 대비 <strong>10⁴–10⁶배 낮습니다</strong>. 여기에 제형 농도 1000 ppm(= 1 mg/mL = 10⁻³ g/cm³)을 대입하면:</p>
+
+  <div class="eq">
+    J = K<sub>p</sub> · C = (1.7 × 10⁻⁸ cm/h) × (10⁻³ g/cm³) = <strong>1.7 × 10⁻¹¹ g·cm⁻²·h⁻¹ ≈ 0.017 ng/cm²/h</strong>
+  </div>
+
+  <div class="tw">
+  <table>
+    <caption>표 3 — 부착 조건별 누적 전달량 추정</caption>
+    <thead><tr><th>조건</th><th class="num">보수적 (log P −4.5)</th><th class="num">낙관적 (log P −3.05)</th></tr></thead>
+    <tbody>
+      <tr><td>플럭스</td><td class="num">0.017 ng/cm²/h</td><td class="num">0.182 ng/cm²/h</td></tr>
+      <tr><td>4 cm² · 8 h</td><td class="num">0.54 ng</td><td class="num">5.8 ng</td></tr>
+      <tr><td>10 cm² · 8 h</td><td class="num">1.36 ng</td><td class="num">14.6 ng</td></tr>
+      <tr class="hi"><td>10 cm² · 12 h</td><td class="num">2.04 ng</td><td class="num">21.8 ng</td></tr>
+      <tr><td>20 cm² · 12 h</td><td class="num">4.08 ng</td><td class="num">43.7 ng</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>2.3 민감도 분석 — 추정을 얼마나 관대하게 풀어도 되는가</h3>
+  <p>Potts–Guy 식은 중성 용질 데이터 기반이므로 실제 제형에는 여러 보정이 필요합니다. 아래는 낙관적 조건(10 cm² · 12 h · log P −3.05 = 21.8 ng)에 흡수촉진 배수를 곱한 결과입니다.</p>
+
+  <div class="tw">
+  <table>
+    <caption>표 4 — 흡수촉진 배수별 전달량 및 1 mg 적재량 대비 전달률</caption>
+    <thead><tr><th class="num">보정 배수</th><th class="num">누적 전달량</th><th class="num">적재량 대비 전달률</th><th>현실성 평가</th></tr></thead>
+    <tbody>
+      <tr><td class="num">×1</td><td class="num">0.022 µg</td><td class="num">0.002 %</td><td>순수 수동확산</td></tr>
+      <tr><td class="num">×10</td><td class="num">0.22 µg</td><td class="num">0.02 %</td><td>폐색(occlusion) 효과 반영 — 타당</td></tr>
+      <tr><td class="num">×100</td><td class="num">2.2 µg</td><td class="num">0.22 %</td><td>화학적 촉진제 병용 — 가능</td></tr>
+      <tr class="hi"><td class="num">×1000</td><td class="num">21.8 µg</td><td class="num">2.2 %</td><td>사실상 상한. 물리적 촉진(마이크로니들 등) 없이는 드묾</td></tr>
+      <tr><td class="num">×10⁴</td><td class="num">218 µg</td><td class="num">21.8 %</td><td>수동확산 패치에서 비현실적</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="callout">
+    <span class="tag">핵심 결론</span>
+    <p>가장 관대한 현실적 가정(×1000)에서도 1회 전달량은 <strong>약 22 µg</strong>입니다. 멜라닌 지수 감소가 관찰된 경구 RCT 용량 500 mg과 비교하면 <strong>약 23,000배(10<sup>4.4</sup>) 차이</strong>입니다. 경구 글루타치온의 생체이용률이 낮다는 점을 감안해 경구 유효 용량을 1/100로 할인하더라도 격차는 여전히 200배 이상 남습니다.</p>
+  </div>
+
+  <h4>추정의 한계 — 명시적으로</h4>
+  <ul>
+    <li><strong>Potts–Guy의 오차 범위</strong>는 통상 ±1 log unit 수준입니다. 개별 화합물 예측에는 상당한 불확실성이 있습니다.</li>
+    <li>이 식은 <strong>중성 분자의 log P</strong>를 입력으로 씁니다. 글루타치온은 피부 pH에서 이온화되어 있으므로, 중성 log P를 쓴 이 계산은 <strong>실제보다 투과성을 과대평가</strong>했을 가능성이 있습니다.</li>
+    <li>반대로 이 식은 <strong>폐색, 촉진제, 이온쌍 형성, 부속기 경로, 피부 손상</strong>을 반영하지 않습니다. 표 4의 보정은 이를 상쇄하기 위한 것입니다.</li>
+    <li>패치 1매 적재량 1 mg은 <strong>에센스 1 mL 가정에 기반한 추정</strong>입니다. 실제 내용량이 표기되어 있다면 이 값을 대체해 재계산해야 합니다.</li>
+  </ul>
+</section>
+
+<!-- ============ 3 ============ -->
+<section id="s3">
+  <div class="sec-label">§ 3 — 생화학</div>
+  <h2>통과했다고 가정해도 남는 문제
+    <span class="en">Post-absorption fate: the γ-glutamyl cycle and feedback inhibition</span>
+  </h2>
+
+  <p>여기서부터는 §2의 정량적 제약을 <strong>일단 무시하고</strong>, 글루타치온이 생표피(viable epidermis)에 충분히 도달했다고 가정한 뒤의 문제를 봅니다.</p>
+
+  <h3>3.1 온전한 GSH는 세포 안으로 잘 들어가지 않는다</h3>
+  <p>세포외 글루타치온은 대부분의 세포에서 <strong>온전한 형태로 세포막을 통과하지 못합니다</strong>. 대신 세포막 외표면에 발현된 <span class="m">γ-glutamyl transpeptidase (GGT)</span>가 γ-글루타밀기를 절단하고, 남은 시스테이닐글리신이 디펩티다제에 의해 <strong>시스테인 + 글리신</strong>으로 분해됩니다. 이 아미노산들이 세포 내로 수송된 뒤, 세포 내에서 다시 GSH가 <em>재합성</em>됩니다.</p>
+
+  <div class="eq">
+GSH ──(GGT)──▶ Cys-Gly + γ-Glu-X
+Cys-Gly ──(dipeptidase)──▶ Cys + Gly
+Cys + Glu ──(GCL, 율속단계)──▶ γ-Glu-Cys ──(GS)──▶ GSH
+    <span class="where">GCL: γ-glutamylcysteine ligase (γ-GCS) — 율속효소이자 GSH에 의한 피드백 저해 대상 · GS: glutathione synthetase</span>
+  </div>
+
+  <p>즉 경구든 국소든, 외부에서 공급된 글루타치온은 상당 부분 <strong>시스테인 공급원으로서 기능</strong>합니다. 이것이 임상 영양 분야에서 GSH 자체보다 N-아세틸시스테인(NAC) 같은 전구체가 선호되는 이유이기도 합니다.</p>
+
+  <h3>3.2 피드백 저해라는 천장</h3>
+  <p>율속효소인 GCL은 최종산물인 GSH에 의해 <strong>비경쟁적 피드백 저해</strong>를 받습니다(K<sub>i</sub> 약 1.5–2 mM). 그런데 세포 내 GSH 농도는 이미 1–10 mM 범위입니다. 즉 정상 세포에서 GSH 풀은 이미 저해 구간 근처에서 항상성 조절을 받고 있으며, 외부 공급으로 이 천장을 크게 넘기기 어렵다는 구조적 제약이 있습니다.</p>
+
+  <h3>3.3 티올 안정성 — 제형 관점</h3>
+  <p>GSH의 티올기(−SH)는 <strong>자가산화</strong>되어 이황화물 형태인 GSSG로 전환됩니다. 이 반응은 미량 금속 이온(Cu²⁺, Fe³⁺), 알칼리 pH, 용존 산소에 의해 가속됩니다. 수계 패치 매트릭스에서 장기 보관 시 GSH/GSSG 비율이 어떻게 변하는지가 실제 품질의 핵심인데, 이는 표기 함량으로는 알 수 없습니다.</p>
+  <div class="callout ok">
+    <span class="tag">제형 해석</span>
+    <p>비타민 C(아스코르브산)의 병용은 마케팅상 "황금비 배합"으로 표현되지만, 제형화학적으로는 <strong>환원제로서 GSH의 티올기를 보호</strong>하는 합리적 역할을 할 수 있습니다. 다만 아스코르브산 자체도 산화에 취약하므로, 실제 안정성은 pH, 킬레이터(EDTA 등) 첨가, 포장의 산소 차단성에 의해 결정됩니다.</p>
+    <p>참고로 국소 도포 RCT 중에는 <strong>산화형(GSSG)</strong>을 사용한 이중맹검 위약대조 연구도 있습니다<sup class="r">6</sup>. 즉 산화 자체가 곧 무효화를 뜻한다고 단정할 수도 없습니다.</p>
+  </div>
+</section>
+
+<!-- ============ 4 ============ -->
+<section id="s4">
+  <div class="sec-label">§ 4 — 작용점</div>
+  <h2>어디에 도달해야 하는가
+    <span class="en">Target site: melanosome, and the systemic distribution problem</span>
+  </h2>
+
+  <h3>4.1 미백 작용기전</h3>
+  <p>글루타치온의 색소 감소 기전으로 제시되는 경로는 다음과 같습니다.</p>
+  <ul>
+    <li><strong>티로시나제 직접 저해</strong> — 티로시나제는 활성부위에 구리를 가진 효소이며, GSH의 티올기가 이 구리를 킬레이트하여 활성을 억제</li>
+    <li><strong>도파퀴논 포획</strong> — GSH가 도파퀴논과 결합해 글루타티오닐-DOPA를 형성, 이후 시스테이닐-DOPA를 거쳐 <strong>유멜라닌(갈흑색) → 페오멜라닌(적황색)</strong> 경로로 전환</li>
+    <li><strong>항산화 작용</strong> — 자외선 유도 ROS를 소거하여 멜라닌 생성 자극 신호를 감소</li>
+    <li><strong>MITF 및 티로시나제 관련 단백질(TRP-1/2) 발현 조절</strong></li>
+  </ul>
+
+  <h3>4.2 도달 요건이라는 병목</h3>
+  <p>위 기전들이 작동하려면 GSH가 <strong>기저층 멜라노사이트 내부의 멜라노좀</strong>에 유효 농도로 존재해야 합니다. 즉 요구되는 경로는 다음과 같습니다.</p>
+  <div class="eq">
+각질층 통과 → 생표피 도달 → 세포외 GGT 분해 회피 또는 재합성 → 멜라노사이트 진입 → 멜라노좀 내 축적
+  </div>
+  <p>§2와 §3은 이 경로의 <strong>1단계와 3단계</strong>에서 각각 큰 손실이 발생함을 시사합니다.</p>
+
+  <h3>4.3 국소 전달과 전신 효과의 비대칭</h3>
+  <div class="callout">
+    <span class="tag">가장 큰 논리적 간극</span>
+    <p>팔 안쪽이나 윗가슴에 붙인 패치가 <strong>얼굴</strong>을 밝게 하려면, 성분이 진피 모세혈관에 도달해 <strong>전신순환</strong>을 통해 안면 피부로 재분포되어야 합니다. 그런데 정맥 투여 연구에서 보고된 혈장 GSH의 반감기는 <strong>수 분 단위</strong>로 매우 짧습니다(혈장 GGT에 의한 신속 분해). 즉 ng–µg 단위가 수 시간에 걸쳐 서서히 유입되는 조건에서는 유의미한 정상상태 혈중 농도가 형성되기 어렵습니다.</p>
+    <p>다시 말해, 이 제품군의 광고가 시사하는 <strong>"이너뷰티 = 전신 효과"</strong> 프레임과, 국소 패치라는 물리적 제형 사이에는 해소되지 않은 간극이 있습니다.</p>
+  </div>
+
+  <h3>4.4 병용 성분의 상대적 기여</h3>
+  <p>동일 제형에 포함된 나이아신아마이드는 표 2에서 보듯 글루타치온보다 <strong>추정 K<sub>p</sub>가 약 10⁴배 높습니다</strong>. 작용기전도 다릅니다 — 티로시나제 저해가 아니라 <strong>멜라노사이트에서 각질형성세포로의 멜라노좀 전이 차단</strong>이며, 근거 수준이 상대적으로 견고합니다. 국내에서도 미백 기능성 고시 원료로 등재되어 있고 기준 배합량은 2–5%입니다<sup class="r">7</sup>.</p>
+  <p>따라서 만약 이 제품에서 어떤 국소적 밝아짐이 실제로 관찰된다면, <strong>기여도 배분의 관점에서 나이아신아마이드가 더 유력한 후보</strong>입니다. 단, 제품의 나이아신아마이드 배합 비율이 공개되지 않았고, 이 제품은 미백 기능성화장품으로 심사·보고된 제품이 아니므로 2–5% 구간에 있는지는 확인되지 않습니다.</p>
+  <p>아스코르브산은 pH 3.5 이하에서 비이온화 형태여야 각질층 통과가 유리하고, 유효성이 보고된 국소 농도는 통상 10–20% 수준입니다. 중성 pH의 패치 매트릭스에서는 대부분 아스코르브산 음이온으로 존재하여 투과에 불리합니다.</p>
+</section>
+
+<!-- ============ 5 ============ -->
+<section id="s5">
+  <div class="sec-label">§ 5 — 시험 방법론</div>
+  <h2>"인체피부 투과 시험 완료"를 어떻게 읽을 것인가
+    <span class="en">Interpreting in vitro permeation testing claims</span>
+  </h2>
+
+  <p>제조사는 인체피부 투과 흡수도에 대한 대학 임상시험 완료 및 피부생명공학센터의 인체 피부 투과 효능 평가를 통한 유효 성분 피부 전달 특성 확인을 표시하고 있습니다. 이 표현을 해석할 때 구분해야 할 지점들입니다.</p>
+
+  <h3>5.1 표준 시험 프로토콜</h3>
+  <p>경피 투과 평가의 국제 표준은 <span class="m">OECD TG 428</span>(in vitro)과 <span class="m">OECD TG 427</span>(in vivo)입니다. 통상 Franz diffusion cell에 인체 유래 피부 또는 합성막(Strat-M 등)을 장착하고, 수용체 상(receptor fluid)으로 이동한 성분을 HPLC 또는 LC-MS/MS로 정량합니다.</p>
+
+  <h3>5.2 "투과"와 "잔류"는 다른 값이다</h3>
+  <div class="tw">
+  <table>
+    <caption>표 5 — 경피 시험에서 보고되는 서로 다른 분획</caption>
+    <thead><tr><th>분획</th><th>측정 위치</th><th>의미</th></tr></thead>
+    <tbody>
+      <tr><td>표면 잔존</td><td>세척 회수분</td><td>흡수되지 않음</td></tr>
+      <tr><td>각질층 잔류</td><td>테이프 스트리핑</td><td><strong>"피부에 전달됨"으로 표현 가능하나 생표피 미도달</strong></td></tr>
+      <tr><td>생표피/진피 잔류</td><td>조직 분리 정량</td><td>국소 작용 가능 분획</td></tr>
+      <tr class="hi"><td>수용체 상 누적량</td><td>receptor fluid</td><td><strong>진정한 경피(transdermal) 투과량</strong> — 전신 효과의 근거가 되는 값</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>광고 문구의 "피부 전달 특성 확인"이 위 네 가지 중 어느 분획을 가리키는지는 문구만으로 알 수 없습니다. 각질층 잔류량만으로도 "피부에 전달됨"이라는 표현은 성립합니다.</p>
+
+  <h3>5.3 해석 가능한 보고에 필요한 최소 정보</h3>
+  <ul>
+    <li><strong>정상상태 플럭스</strong> J<sub>ss</sub> (µg·cm⁻²·h⁻¹) 및 <strong>지연시간</strong> t<sub>lag</sub></li>
+    <li><strong>24시간 누적 투과량</strong> (µg/cm²) 및 <strong>투과계수</strong> K<sub>p</sub></li>
+    <li><strong>물질수지 회수율</strong> (mass balance, 통상 85–115% 요구)</li>
+    <li><strong>막 무결성 검증</strong> (TEWL 또는 전기저항 측정)</li>
+    <li>사용한 막의 종류 — <strong>인체 피부 vs 동물 피부 vs 합성막</strong> (인체 피부는 동물 피부보다 장벽 기능이 강해 결과가 크게 달라짐)</li>
+    <li>수용체 상 조성 및 sink condition 충족 여부</li>
+    <li>n수, 공여자 정보, 시험 기관, 대조군 설정</li>
+  </ul>
+
+  <div class="callout">
+    <span class="tag">해석 원칙</span>
+    <p>가장 중요한 구분은 이것입니다 — <strong>투과 시험은 "얼마나 통과했는가"를 재고, 효능 시험은 "피부색이 변했는가"를 잰다.</strong> 두 시험의 엔드포인트는 다르며, 전자의 통과가 후자를 함의하지 않습니다. 미백 효능 주장의 근거가 되려면 색차계·멜라닌 지수 기반의 인체적용시험이 별도로 필요합니다.</p>
+  </div>
+</section>
+
+<!-- ============ 6 ============ -->
+<section id="s6">
+  <div class="sec-label">§ 6 — 임상 근거</div>
+  <h2>경로별 근거 지형
+    <span class="en">Evidence landscape by route of administration</span>
+  </h2>
+
+  <div class="tw">
+  <table>
+    <caption>표 6 — 글루타치온 미백 효능의 투여경로별 근거 수준</caption>
+    <thead><tr><th>경로</th><th>근거 상태</th><th>주요 한계</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>경구</strong></td>
+        <td>250 mg 1일 1–2회 또는 500 mg 1일 1회 용량에서 위약 대비 유의한 멜라닌 지수 감소를 보고한 RCT 5건 및 오픈암 연구 1건<sup class="r">3</sup></td>
+        <td>소규모·단기(주로 4–12주). 혈청 GSH 상승 여부에 대해서도 상반된 결과(4주 500 mg×2 무변화 vs 6개월 동일 용량 상승)<sup class="r">4</sup></td>
+      </tr>
+      <tr>
+        <td><strong>국소 도포</strong></td>
+        <td>이중맹검 위약대조 RCT 존재. 멜라닌 감소 및 피부결 개선 보고<sup class="r">5,6</sup></td>
+        <td>효과 지속성이 일정하지 않음. 장기 추적 포함 대규모 RCT 필요<sup class="r">5</sup>. 사용 농도는 통상 <strong>2% 전후</strong></td>
+      </tr>
+      <tr>
+        <td><strong>정맥주사</strong></td>
+        <td>효능을 입증하는 근거 부재<sup class="r">2</sup></td>
+        <td>간부전·신부전·스티븐스-존슨 증후군 등 중대 이상반응 보고. 필리핀 FDA 공개 경고 발령<sup class="r">2</sup></td>
+      </tr>
+      <tr class="hi">
+        <td><strong>경피 패치</strong></td>
+        <td><strong>동료심사를 거친 독립적 임상 근거 확인되지 않음</strong></td>
+        <td>위 경로들의 데이터를 패치 제형에 외삽할 수 없음 — 용량·전달 경로가 모두 다름</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p>주목할 점은 <strong>국소 도포 RCT들이 사용한 농도가 2% 전후</strong>라는 것입니다. 1000 ppm은 0.1%이므로 그 <strong>1/20 수준</strong>입니다. 또한 크림/세럼은 매일 넓은 면적에 반복 도포되는 반면, 패치는 제한된 면적에 국한됩니다.</p>
+</section>
+
+<!-- ============ 7 ============ -->
+<section id="s7">
+  <div class="sec-label">§ 7 — 표시·광고 대조</div>
+  <h2>주장과 근거의 정렬 상태
+    <span class="en">Claim-by-claim assessment</span>
+  </h2>
+
+  <div class="claims">
+    <div class="claim-row">
+      <div class="c-txt"><span class="badge b-partial">부분 성립</span><div class="q">"순도 98% 고순도 글루타치온"</div></div>
+      <div class="c-eval">원료 순도는 <strong>제형 내 함량이나 전달 효율과 무관한 지표</strong>입니다. 98% 순도 원료를 0.1%로 배합해도 최종 농도는 0.1%입니다. 원료 품질 지표로는 유효하나 효능 근거는 아닙니다.</div>
+    </div>
+    <div class="claim-row">
+      <div class="c-txt"><span class="badge b-partial">검증 필요</span><div class="q">"인체피부 투과 흡수도 임상 시험 완료"</div></div>
+      <div class="c-eval">시험 수행 자체는 사실일 수 있으나, <strong>정량 결과(플럭스, 누적 투과량, 물질수지)가 공개되지 않아</strong> 해석이 불가능합니다. §5.3의 항목들이 제시되어야 판단 가능합니다.</div>
+    </div>
+    <div class="claim-row">
+      <div class="c-txt"><span class="badge b-no">근거 불충분</span><div class="q">"피부로 직접 흡수하는"</div></div>
+      <div class="c-eval">§1–2의 물리화학적 분석은 이 표현이 시사하는 수준의 흡수를 지지하지 않습니다. 각질층 잔류를 "흡수"로 표현했다면 기술적으로는 성립하나 소비자 해석과 괴리가 있습니다.</div>
+    </div>
+    <div class="claim-row">
+      <div class="c-txt"><span class="badge b-no">확인 불가</span><div class="q">"SCIE급 논문 등재 레시피"</div></div>
+      <div class="c-eval">해당 논문이 <strong>이 제품을 대상으로 한 것인지</strong>, 아니면 유사 성분 조합에 관한 일반 문헌을 참조했다는 뜻인지 문구상 구분되지 않습니다. DOI 또는 서지정보가 제시되어야 검증 가능합니다.</div>
+    </div>
+    <div class="claim-row">
+      <div class="c-txt"><span class="badge b-no">효능과 무관</span><div class="q">"스탠퍼드 대학교 출신 연구원 개발 참여"</div></div>
+      <div class="c-eval">개발자 이력은 <strong>제품 효능에 대한 어떤 증거도 제공하지 않습니다</strong>. 권위에 근거한 설득(appeal to authority)에 해당합니다.</div>
+    </div>
+    <div class="claim-row">
+      <div class="c-txt"><span class="badge b-yes">사실</span><div class="q">"누적 18만 세트 판매"</div></div>
+      <div class="c-eval">시장 수용도의 지표로는 유효합니다. 다만 <strong>판매량은 효능의 지표가 아니며</strong>, 이 제품군의 실제 경쟁 우위는 효능의 크기가 아니라 <strong>복용 순응도 문제를 우회하는 사용 편의성</strong>으로 해석하는 것이 자연스럽습니다.</div>
+    </div>
+  </div>
+
+  <h3>7.1 규제 지위</h3>
+  <p>이 제품은 <strong>일반 화장품</strong>으로 유통되고 있으며, 미백 기능성화장품 심사·보고 대상이 아닌 것으로 보입니다. 글루타치온은 식약처 미백 기능성 고시 원료 목록에 포함되어 있지 않으므로, 배합 함량과 무관하게 기능성 인정은 구조적으로 불가능합니다.</p>
+  <p>참고로 한국소비자원 조사에서, 일부 제품이 식약처 심사를 받지 않은 원료와 효능을 함께 광고하거나 기능성 미인증 원료가 미백 효과가 있는 것처럼 표현한 사례가 지적된 바 있습니다<sup class="r">8</sup>. 또한 식약처는 기능성화장품에 대해서도 <strong>"의약품이 아니므로 인체에 경미한 작용을 나타내는 것"</strong>이라는 입장을 밝힌 바 있습니다<sup class="r">9</sup> — 이는 <em>기능성 인증을 받은 제품에조차</em> 적용되는 설명입니다.</p>
+</section>
+
+<!-- ============ 8 ============ -->
+<section id="s8">
+  <div class="sec-label">§ 8 — 안전성</div>
+  <h2>국소 이상반응
+    <span class="en">Local adverse events and occlusion effects</span>
+  </h2>
+
+  <p>제조사 자사몰 리뷰에서 <strong>부착 부위 홍반, 소양감, 인설, 부종</strong>을 보고한 사례가 복수 확인됩니다. 일부는 항알레르기 연고 사용을 언급했습니다. 제조사는 피부 저자극 테스트 완료를 표시하고 있습니다.</p>
+
+  <h3>8.1 감별 대상</h3>
+  <ul>
+    <li><strong>자극성 접촉피부염 (ICD)</strong> — 아크릴레이트계 점착제, 제형 내 계면활성제/보존제. 면역 감작 불필요, 용량 의존적</li>
+    <li><strong>알레르기성 접촉피부염 (ACD)</strong> — 특정 성분에 대한 IV형 지연과민반응. 반복 노출 시 악화. 첩포시험(patch test)으로 감별</li>
+    <li><strong>폐색 관련 반응</strong> — 패치는 정의상 폐색 제형이므로 각질층 수화도가 상승하고, 이는 흡수 촉진과 <strong>자극 증가</strong>를 동시에 유발. 침연(maceration), 모낭염 가능</li>
+  </ul>
+
+  <h3>8.2 저자극 테스트의 범위</h3>
+  <p>화장품 저자극 테스트는 통상 <strong>24–48시간 첩포시험을 소수(n=20–33) 패널에 시행</strong>하는 방식입니다. 이 설계는 급성 자극성을 스크리닝하는 데 적합하지만, 다음은 포착하지 못합니다.</p>
+  <ul>
+    <li>수 주에 걸친 <strong>반복 노출 후 발생하는 감작</strong></li>
+    <li>낮은 유병률의 개인별 과민반응</li>
+    <li>일상 조건에서의 <strong>장시간 폐색</strong> 효과</li>
+  </ul>
+</section>
+
+<!-- ============ 9 ============ -->
+<section id="s9">
+  <div class="sec-label">§ 9 — 검증 설계</div>
+  <h2>개인 관찰로는 왜 판별이 안 되는가
+    <span class="en">Confounders and a minimally rigorous self-test design</span>
+  </h2>
+
+  <h3>9.1 교란 변수</h3>
+  <ul>
+    <li><strong>대조군 부재</strong> — 동일 기간의 자외선 노출량, 수면, 각질 턴오버 주기(약 28일)가 모두 혼입</li>
+    <li><strong>계절 및 태닝 회복 곡선</strong> — UV 유도 지연 색소침착은 자극 중단 후 <strong>4–12주에 걸쳐 자연 회복</strong>합니다. 사용 기간과 겹치면 인과 착시가 발생하며, 실제로 "탄 피부가 복귀했다"는 후기는 이 자연 경과와 구분되지 않습니다</li>
+    <li><strong>기대 효과</strong> — 유의미한 금액을 지불하고 매일 능동적으로 부착하는 행위 자체가 강한 기대를 형성</li>
+    <li><strong>동반 행동 변화</strong> — 미백에 관심을 갖게 되면 자외선차단제 사용량과 재도포 빈도가 함께 증가</li>
+    <li><strong>측정 조건 비표준화</strong> — 조명, 촬영 각도, 화이트밸런스만으로도 체감 톤 차이 발생</li>
+  </ul>
+
+  <h3>9.2 최소한의 판별 설계</h3>
+  <p>개인 수준에서 시도 가능한, 교란을 상당 부분 통제하는 설계입니다.</p>
+  <div class="callout ok">
+    <span class="tag">Split-body 자가 대조 설계</span>
+    <ul style="margin-bottom:0">
+      <li><strong>부위 배정</strong> — 좌/우 팔 안쪽처럼 좌우 대칭이고 자외선 노출이 유사한 부위를 선택. 어느 쪽에 붙일지는 <strong>무작위 배정</strong></li>
+      <li><strong>대조</strong> — 반대쪽에는 활성성분이 없는 동일 점착 패치 부착(폐색 효과를 대조군에도 동일하게 부여)</li>
+      <li><strong>측정</strong> — 색차계(chromameter)의 L*·b* 값 또는 Mexameter 멜라닌 지수. 스마트폰 촬영만 쓸 경우 <strong>동일 조명·동일 거리·회색 카드 기준 화이트밸런스 고정</strong> 필수</li>
+      <li><strong>지표</strong> — <span class="m">ITA° = arctan[(L* − 50)/b*] × 180/π</span> 로 산출하면 피부색을 단일 연속 변수로 다룰 수 있습니다</li>
+      <li><strong>기간</strong> — 각질 턴오버를 최소 2주기 포함하도록 <strong>8–12주</strong></li>
+      <li><strong>맹검</strong> — 평가 시점에 어느 쪽이 활성인지 모르는 제3자가 사진을 판정</li>
+    </ul>
+  </div>
+  <p>이 정도 설계가 아니면, "밝아진 것 같다"는 관찰에서 제품 효과를 분리해내기 어렵습니다. 반대로 이 설계에서 차이가 나온다면 그것은 <strong>국소 효과</strong>의 증거이지, 전신 미백의 증거는 아닙니다.</p>
+</section>
+
+<!-- ============ 10 ============ -->
+<section id="s10">
+  <div class="sec-label">§ 10 — 종합</div>
+  <h2>정리
+    <span class="en">Synthesis</span>
+  </h2>
+
+  <h4>확립된 것</h4>
+  <ul>
+    <li>글루타치온의 티로시나제 저해 및 유멜라닌→페오멜라닌 전환 기전은 <strong>생화학적으로 실재</strong>합니다<sup class="r">2</sup></li>
+    <li>경구 250–500 mg 용량에서 위약 대비 멜라닌 지수 감소를 보인 RCT가 복수 존재합니다<sup class="r">3</sup></li>
+    <li>국소 도포(2% 전후)에서도 위약대조 RCT 근거가 일부 존재합니다<sup class="r">5,6</sup></li>
+    <li>분자량 307 Da은 500 Da 규칙을 충족하므로, <strong>크기는 장벽이 아닙니다</strong></li>
+  </ul>
+
+  <h4>확립되지 않은 것</h4>
+  <ul>
+    <li>0.1% 경피 패치가 임상적으로 의미 있는 미백 효과를 낸다는 것 — <strong>동료심사 근거 확인되지 않음</strong></li>
+    <li>이 제형의 실제 플럭스, 누적 투과량, 물질수지 회수율</li>
+    <li>광고에 언급된 논문의 서지정보 및 이 제품과의 직접적 관련성</li>
+    <li>제형 내 나이아신아마이드·비타민 C의 배합 비율</li>
+    <li>보관 기간 중 GSH/GSSG 비율의 변화</li>
+  </ul>
+
+  <h4>구조적으로 불리한 것</h4>
+  <ul>
+    <li><strong>용량 자릿수 격차</strong> — 임상 유효 용량(수백 mg)과 추정 전달량(ng–µg)의 4–8 로그 차이</li>
+    <li><strong>극성/하전</strong> — log P −3~−4.5, TPSA 159 Å², 피부 pH에서 음이온. 각질층 지질상 분배가 극히 불리</li>
+    <li><strong>세포외 GGT 분해</strong> — 온전한 GSH의 세포 진입 제약, GCL 피드백 저해에 의한 상한</li>
+    <li><strong>전신 재분포 불가</strong> — 혈장 반감기가 수 분 단위이므로 국소 패치로 안면 효과를 내는 경로가 불명확</li>
+    <li><strong>티올 산화 불안정성</strong> — 수계 매트릭스 장기 보관 시 GSSG 전환</li>
+  </ul>
+
+  <div class="callout">
+    <span class="tag">최종 평가</span>
+    <p>이 제품군의 실질적 가치 제안은 <strong>효능의 크기가 아니라 순응도(adherence)</strong>에 있습니다. 매일 정해진 시간에 캡슐을 챙겨 먹는 행위의 마찰을 제거한 것이 상업적 성공의 동인으로 보입니다. 이는 정당한 제품 설계 전략이지만, "피부로 직접 흡수하는 고순도 글루타치온"이라는 표현이 시사하는 <strong>약동학적 주장</strong>과는 별개의 문제입니다.</p>
+    <p>현재 공개된 정보만으로는 <strong>효능 판단이 불가능</strong>하며, 판단을 가능하게 하는 정보는 전적으로 제조사가 보유하고 있습니다.</p>
+  </div>
+</section>
+
+<!-- ============ 11 ============ -->
+<section id="s11">
+  <div class="sec-label">§ 11 — 실행</div>
+  <h2>제조사에 물어볼 항목
+    <span class="en">Verification checklist</span>
+  </h2>
+  <p>아래 항목에 대한 답변이 제공되면 §2의 추정치를 실측치로 대체하고 판단을 갱신할 수 있습니다. 답변이 제공되지 않는다는 사실 자체도 하나의 정보입니다.</p>
+
+  <ol class="checklist">
+    <li><b>패치 1매당 내용량과 글루타치온 절대 함량은 몇 mg입니까?</b>
+      <span>ppm(농도)만으로는 전달 가능량을 계산할 수 없습니다. mL 또는 g 단위 내용량이 필요합니다.</span></li>
+    <li><b>전성분표에서 글루타치온의 배합 순위, 그리고 나이아신아마이드·아스코르브산의 배합 비율은?</b>
+      <span>1% 이상 성분은 함량 순 기재가 원칙이므로 순위만으로도 대략적 추정이 가능합니다.</span></li>
+    <li><b>투과 시험의 정상상태 플럭스(µg·cm⁻²·h⁻¹), 24시간 누적 투과량, 지연시간, 물질수지 회수율은?</b>
+      <span>"투과 확인"이라는 정성적 표현 대신 정량 수치가 필요합니다.</span></li>
+    <li><b>시험에 사용한 막은 인체 피부입니까, 동물 피부입니까, 합성막입니까?</b>
+      <span>인체 피부는 장벽 기능이 가장 강해, 어떤 막을 썼느냐에 따라 결과가 자릿수 단위로 달라집니다.</span></li>
+    <li><b>보고된 값은 수용체 상 누적량입니까, 각질층 잔류량입니까?</b>
+      <span>표 5의 네 분획 중 어느 것인지가 전신 효과 주장의 성립 여부를 가릅니다.</span></li>
+    <li><b>"SCIE급 논문"의 DOI 또는 서지정보는?</b>
+      <span>이 제품 대상 연구인지, 참조 문헌인지를 구분하는 유일한 방법입니다.</span></li>
+    <li><b>미백 효능에 대한 인체적용시험(멜라닌 지수 또는 색차계 기반)을 별도로 수행했습니까?</b>
+      <span>투과 시험과 효능 시험은 엔드포인트가 다릅니다.</span></li>
+    <li><b>유통기한 내 글루타치온의 잔존율과 GSSG 전환율에 대한 안정성 데이터가 있습니까?</b>
+      <span>티올 산화는 이 제형의 구조적 취약점입니다.</span></li>
+    <li><b>저자극 테스트의 피험자 수, 시험 기간, 판정 기준(ICDRG 등)은?</b>
+      <span>24–48시간 급성 시험은 반복 노출 감작을 포착하지 못합니다.</span></li>
+  </ol>
+</section>
+
+<!-- ============ REF ============ -->
+<section id="refs">
+  <div class="sec-label">참고문헌</div>
+  <h2>References</h2>
+  <ol class="refs">
+    <li>Bos JD, Meinardi MMHM. The 500 Dalton rule for the skin penetration of chemical compounds and drugs. <em>Exp Dermatol.</em> 2000;9(3):165–169. — 분자량 500 Da 이하일 때 각질층 통과 가능하다는 경험칙</li>
+    <li>Sonthalia S, Daulatabad D, Sarkar R. Glutathione as a skin whitening agent: facts, myths, evidence and controversies. <em>Indian J Dermatol Venereol Leprol.</em> 2016;82(3):262–272. — 티로시나제 직·간접 저해 기전 및 정맥주사 근거 부재, 필리핀 FDA 경고</li>
+    <li>Sarkar R, et al. Glutathione as a skin-lightening agent and in melasma: a systematic review. <em>Int J Dermatol.</em> 2025. — 경구 RCT 5건 및 오픈암 1건에서 멜라닌 지수 유의 감소</li>
+    <li>Systematic review of the efficacy and safety of topical glutathione in dermatology. <em>J Clin Aesthet Dermatol.</em> 2025. — 혈청 GSH 상승에 관한 상반된 결과, IV 이상반응</li>
+    <li>Arjinpathana N, Asawanonda P. Glutathione as an oral whitening agent: a randomized, double-blind, placebo-controlled study. <em>J Dermatolog Treat.</em> 2012;23(2):97–102. — 500 mg/일 4주, 6개 부위 멜라닌 지수</li>
+    <li>Watanabe F, Hashizume E, Chan GP, Kamimura A. Skin-whitening and skin-condition-improving effects of topical oxidized glutathione (GSSG): a double-blind and placebo-controlled clinical trial in healthy women. <em>Clin Cosmet Investig Dermatol.</em> 2014;7:267–274.</li>
+    <li>식품의약품안전처. 기능성화장품 기준 및 시험방법 — 미백 고시 원료: 나이아신아마이드 2–5%, 알부틴 2–5%, 닥나무추출물 2%, 아스코빌글루코사이드 2%, 에틸아스코빌에텔 1–2%, 유용성감초추출물 0.05%, 알파-비사보롤 0.5% 등</li>
+    <li>한국소비자원. 미백 기능성화장품 안전실태조사 — 미심사 원료·효능 병기 광고 및 기능성 미인증 원료의 미백 효과 표현 사례 지적</li>
+    <li>식품의약품안전처 관계자 인터뷰(세계일보, 2024-03-23) — "기능성화장품은 의약품이 아니기 때문에 인체에 경미한 작용을 나타내는 것"</li>
+    <li>Potts RO, Guy RH. Predicting skin permeability. <em>Pharm Res.</em> 1992;9(5):663–669. — log K<sub>p</sub> = −2.7 + 0.71 log P − 0.0061 MW</li>
+    <li>OECD Test Guideline 428: Skin Absorption — In Vitro Method. OECD Publishing.</li>
+  </ol>
+</section>
+
+<footer>
+  <p class="disc"><strong>문서 성격.</strong> 본 문서는 공개된 제품 표시·광고 정보와 공개 문헌을 바탕으로 한 기술적 검토이며, 특정 제품의 구매나 사용에 대한 권고 또는 비권고가 아닙니다. §2의 정량 추정은 공개되지 않은 제형 파라미터에 대한 명시된 가정에 기반하며, 실측치가 아닙니다. 실제 값이 제공되면 결론은 갱신되어야 합니다. 의학적 판단이 필요한 사항은 피부과 전문의와 상의하시기 바랍니다.</p>
+  <div>경피 글루타치온 패치 기술 검토 · 2026-08-04 · 검토 범위 §1–§11 · 참고문헌 11건</div>
+</footer>
+
+</div>
+
+<script>
+// 스크롤 진입 시 사다리 표식 순차 등장 (reduced-motion 존중)
+(function(){
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var ladder = document.getElementById('ladder');
+  if(!ladder || reduce) return;
+  var marks = ladder.querySelectorAll('.mark, .gap-brace');
+  marks.forEach(function(m){ m.style.visibility = 'hidden'; });
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting){
+        marks.forEach(function(m){ m.style.visibility = 'visible'; });
+        io.disconnect();
+      }
+    });
+  }, {threshold:0.25});
+  io.observe(ladder);
+})();
+</script>
+
+</body>
+</html>
